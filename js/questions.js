@@ -26,7 +26,7 @@ export const CONFIG = {
 };
 
 /**
- * 11 atmospheric & cosmic biomes unlocked step-by-step from Village to Deep Space!
+ * 12 atmospheric & cosmic biomes unlocked step-by-step from Village to Deep Space!
  */
 export const ALTITUDE_ZONES = [
   { label: "Snowy Village", altText: "0 m", sky: ["#14143e", "#493578", "#b85e91", "#ffad88", "#ffddac"] },
@@ -38,6 +38,7 @@ export const ALTITUDE_ZONES = [
   { label: "Low Orbit", altText: "420 km", sky: ["#060822", "#0e1643", "#182963", "#3259a1", "#57c9ff"] },
   { label: "Alien UFO Sector", altText: "4,800 km", sky: ["#120e32", "#251555", "#4c2681", "#9f469f", "#f78ba4"] },
   { label: "Ringed Nebula", altText: "85,000 km", sky: ["#180d34", "#381957", "#802c74", "#cb526e", "#fd9969"] },
+  { label: "Comet Crossing", altText: "240,000 km", sky: ["#0a0e2c", "#182052", "#2b3b82", "#4e6eb8", "#9ae4ff"] },
   { label: "Starlight Galaxy", altText: "1.2 ly", sky: ["#090924", "#191340", "#302064", "#52277e", "#b350a8"] },
   { label: "North Star Summit", altText: "∞", sky: ["#0b0b2b", "#161b4a", "#233971", "#435c9c", "#f397aa"] }
 ];

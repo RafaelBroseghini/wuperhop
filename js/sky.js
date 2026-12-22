@@ -637,4 +637,25 @@ function summit(g, w, h, t) {
   });
 }
 
-const scenes = [villageSky, lanterns, cloudSea, jetstream, stratosphere, aurora, orbit, visitors, nebula, galaxy, summit];
+function comets(g, w, h, t) {
+  const mx = round(w * 0.2), my = round(h * (w < 200 ? 0.25 : 0.3));
+  glow(g, mx, my, 38, "#7cd8ff", 0.45);
+  oval(g, mx, my, 13, 13, "#fff4cc");
+  oval(g, mx + 5, my - 2, 11, 11, "#182052");
+  for (let i = 0; i < 6; i++) {
+    const p = wrap(t * (0.11 + (i % 3) * 0.035) + i / 6);
+    const cx = round((1.1 - p * 1.25) * w);
+    const cy = round((0.14 + (i % 4) * 0.14 + p * 0.34) * h);
+    const tint = i % 2 ? "#94f2ff" : "#ffd896";
+    for (let j = 0; j < 34; j++) {
+      g.globalAlpha = (1 - j / 34) ** 2 * 0.9;
+      g.fillStyle = tint;
+      g.fillRect(cx + j, cy - round(j * 0.38), 2, j < 8 ? 2 : 1);
+    }
+    g.globalAlpha = 1;
+    glow(g, cx, cy, 11, tint, 0.7);
+    spark(g, cx, cy, 4, "#fffbe8");
+  }
+}
+
+const scenes = [villageSky, lanterns, cloudSea, jetstream, stratosphere, aurora, orbit, visitors, nebula, comets, galaxy, summit];
