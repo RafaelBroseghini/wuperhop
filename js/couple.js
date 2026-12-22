@@ -83,8 +83,10 @@ export function drawCouple(g, cx, rim, boarding, pose, time, movement) {
     drawRider(g, x, y, i, pose, time + i * 0.24, movement);
   }
   if (pose === "together") {
-    const y = rim - 16 + (movement ? Math.round(Math.sin(time * 3)) : 0);
-    glow(g, cx, y, 8, "#ff668d", 0.7);
+    // Rest in the small gap between the burner flame and their hats, and let
+    // the glow do the beating so the heart never touches either one.
+    const y = rim - 14;
+    glow(g, cx, y + 2, 7, "#ff668d", 0.5 + (movement ? 0.2 * Math.sin(time * 3) : 0));
     block(g, ink, cx - 3, y, 7, 3);
     block(g, ink, cx - 2, y + 3, 5);
     block(g, ink, cx - 1, y + 4, 3);

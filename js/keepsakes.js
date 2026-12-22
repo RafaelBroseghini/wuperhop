@@ -26,6 +26,7 @@ const souvenirs = [
   [".....xxxx", "....xwwax", "...xwwax.", "x.xwwax..", "xwwwwx...", ".xwwx....", ".xwax....", "xax.x....", "xx......."],
   [".xxxxxxx.", "xppwppwax", "xwwwwwwwx", "xaawggwpx", "xaawggwpx", "xwwwwwwwx", "xppwaawgx", ".xxxxxxx.", ".x.x.x.x."],
   [".xxxx....", "xggggx...", "xggxxx...", "xggx.....", ".xggx.xx.", "..xggxggx", "...xggggx", "....xgggx", ".....xxx."],
+  ["...xxxxxx", "...xyyyyx", "...xyxxyx", "...xyx.xy", "...xyx.xy", ".xxxyxxxy", "xyyyxyyyx", "xyyyxyyyx", ".xxx.xxx."],
   [".........", "xxxxxxxxx", "xwrrrrrwx", "xwwrrrwwx", "xwrrwrrwx", "xwwrrrwwx", "xwwwrwwwx", "xxxxxxxxx", "........."]
 ];
 
@@ -77,35 +78,44 @@ function ease(t) {
 }
 
 let map;
-function nameScale(canvas) {
+// Everything below is laid out in CSS pixels; density maps those onto the
+// canvas, which is drawn at device resolution.
+function nameLayout(canvas) {
   map ??= starMap();
-  return Math.min(canvas.width * 0.82 / map.width, canvas.height / 145, 8);
+  const { clientWidth: w, clientHeight: h } = canvas;
+  const density = canvas.width / w;
+  const ideal = Math.min(w * 0.82 / map.width, h / 145, 8);
+  // Whole device pixels between stars keep the lettering perfectly even.
+  let step = Math.round(ideal * density);
+  if (step * map.width > w * density * 0.94) step -= 1;
+  return { w, h, density, scale: step > 0 ? step / density : ideal };
 }
 
 // The name is fully assembled at 5.7s. Hit the closest lit pixel, allowing
 // for a fingertip, rather than treating the whole top of the screen as text.
 export function starAt(canvas, age, x, y) {
   if (age < 5.7) return null;
-  const scale = nameScale(canvas);
+  const { w, h, scale } = nameLayout(canvas);
   let nearest = null;
   let distance = 24;
   for (const s of map.stars) {
-    const px = canvas.width / 2 + s.x * scale;
-    const py = canvas.height * 0.205 + s.y * scale;
+    const px = w / 2 + s.x * scale;
+    const py = h * 0.205 + s.y * scale;
     const d = Math.hypot(px - x, py - y);
     if (d < distance) {
       distance = d;
-      nearest = { x: px / canvas.width, y: py / canvas.height, pitch: s.x / map.width + 0.5 };
+      nearest = { x: px / w, y: py / h, pitch: s.x / map.width + 0.5 };
     }
   }
   return nearest;
 }
 
 export function drawDedication(g, age) {
-  const { width: w, height: h } = g.canvas;
-  const scale = nameScale(g.canvas);
+  const { w, h, density, scale } = nameLayout(g.canvas);
+  const snap = v => Math.round(v * density) / density;
   const radius = Math.min(w * 0.2, h * 0.115);
   g.save();
+  g.scale(density, density);
   for (const s of map.stars) {
     const gather = ease((age - 0.6 - 0.55 * s.phase) / 1.9);
     const spell = ease((age - 3.7 - 0.45 * s.phase) / 1.55);
@@ -114,10 +124,10 @@ export function drawDedication(g, age) {
     const px = s.startX * w * (1 - gather) + x * (gather - spell) + (w / 2 + s.x * scale) * spell;
     const py = s.startY * h * (1 - gather) + y * (gather - spell) + (h * 0.205 + s.y * scale) * spell;
     const twinkle = Math.cos(age * 4 + s.phase * 12);
-    const size = Math.max(1, Math.round((1 - spell) * (2.5 + twinkle) + spell * scale * 0.72));
+    const size = Math.max(1, snap((1 - spell) * (2.5 + twinkle) + spell * scale * 0.72));
     g.globalAlpha = ease(age - 0.45) * (0.83 + 0.16 * twinkle);
     g.fillStyle = s.phase < 0.4 ? "#ffdd88" : "#fffce6";
-    g.fillRect(Math.round(px), Math.round(py), size, size);
+    g.fillRect(snap(px), snap(py), size, size);
     if (twinkle > 0.93 && s.phase < 0.25) {
       const flare = (twinkle - 0.93) / 0.07 * Math.min(9, w * 0.015);
       glow(g, px, py, flare * 2, "#ffba59", 0.6);

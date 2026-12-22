@@ -95,6 +95,7 @@ function updateHud() {
       pip.classList.add("heart-pip--empty");
     }
   });
+  els.heartTrack.setAttribute("aria-label", `${state.index} of ${QUESTIONS.length} memories shared`);
   updateDebugControls();
 }
 
@@ -178,6 +179,7 @@ function finishOpening() {
   state.opening = false;
   state.boardingStart = null;
   world.boarding = BOARDING_SECONDS;
+  els.opening.inert = true;
   els.opening.classList.add("hidden");
   els.ui.classList.remove("is-opening");
   els.questionStage.classList.remove("hidden");
@@ -308,7 +310,10 @@ function drawStory(level, time) {
     world.summitTime = age;
     const caption = age < 1.6 ? "Look up…" : age < 4.6
       ? "All these stars, and still…" : "I love you!";
-    if (els.caption.textContent !== caption) els.caption.textContent = caption;
+    if (els.caption.textContent !== caption) {
+      els.caption.textContent = caption;
+      els.caption.animate({ opacity: [0, 1] }, { duration: 700, easing: "ease-out" });
+    }
     if (age >= DEDICATION_SECONDS) showFinale();
   }
   if (!state.finished || els.finaleOverlay.classList.contains("hidden")) {
@@ -323,7 +328,7 @@ function touchSky(x, y) {
     world.touchSky(star.x, star.y, true);
     sound.playStar(star.pitch);
   } else {
-    world.touchSky(x / els.canvas.width, y / els.canvas.height, false);
+    world.touchSky(x / els.canvas.clientWidth, y / els.canvas.clientHeight, false);
   }
 }
 
@@ -443,6 +448,7 @@ function restartJourney() {
   els.ui.classList.remove("at-summit");
   els.ui.classList.add("is-opening");
   els.finaleOverlay.classList.add("hidden");
+  els.opening.inert = false;
   els.opening.classList.remove("hidden");
   updateHud();
   els.start.focus();
@@ -468,13 +474,15 @@ function init() {
       world.touchSky(0.5, 0.205, true);
       sound.playStar(0.5);
     } else {
-      touchSky(els.canvas.width * 0.32, els.canvas.height * 0.4);
+      touchSky(els.canvas.clientWidth * 0.32, els.canvas.clientHeight * 0.4);
     }
   });
 
   els.start.addEventListener("click", () => {
     sound.unlock();
     if (world.reducedMotion.matches) return finishOpening();
+    // The title fades as they walk to the basket; it can't be pressed again.
+    els.opening.inert = true;
     els.opening.classList.add("hidden");
     state.boardingStart = world.time;
   });
