@@ -3,7 +3,7 @@ import { drawSky, drawSkyTouch, glow, seededRand, SCREENS_PER_CLIMB } from "./sk
 import { drawCouple } from "./couple.js";
 
 const SUMMIT = ALTITUDE_ZONES.length - 1;
-export const FLIGHT_SECONDS = 1.8;
+export const FLIGHT_SECONDS = 1.4;
 export const BOARDING_SECONDS = 2.8;
 export const DEDICATION_SECONDS = 8;
 
@@ -215,7 +215,7 @@ export class ParallaxWorld {
     this.canvas.height = h;
 
     // Keep a square pixel grid and enough space on either side of the balloon.
-    const scale = Math.min(w / 148, h / (h < 560 ? 204 : 176));
+    const scale = Math.min(w / 204, h / (h < 560 ? 282 : 242));
     this.vw = Math.round(w / scale);
     this.vh = Math.round(h / scale);
 
