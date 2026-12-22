@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Christmas Sky</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="world-canvas" tabindex="0" role="button" aria-label="Tap the sky to release a lantern or light up the stars"></canvas>
+
+  <div class="ui-layer is-opening">
+    <section class="opening" id="opening" aria-labelledby="opening-title">
+      <p class="opening-date" id="opening-date"></p>
+      <h1 id="opening-title">Our Christmas Sky</h1>
+      <p id="dedication"></p>
+      <button id="start-btn" type="button" class="pixel-btn pixel-btn--primary">
+        <svg width="18" height="16" viewBox="0 0 9 8" aria-hidden="true">
+          <path fill="currentColor" d="M1 0h2v1h1v1h1V1h1V0h2v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1V0z"/>
+        </svg>
+        BEGIN OUR STORY
+      </button>
+    </section>
+    <!-- Top HUD -->
+    <header class="hud" role="banner">
+      <div class="hud-left">
+        <svg class="sky-emblem" viewBox="0 0 17 19" aria-hidden="true">
+          <path fill="#ffac59" d="M8 0h1v4h1v2h2v2h2v1h3v1h-3v1h-2v2h-2v2H9v4H8v-4H7v-2H5v-2H3v-1H0V9h3V8h2V6h2V4h1z"/>
+          <path fill="#ffea91" d="M8 3h1v4h1v1h1v1h3v1h-3v1h-1v1H9v4H8v-4H7v-1H6v-1H3V9h3V8h1V7h1zM2 3h2v2H2zm11 11h2v2h-2z"/>
+          <path fill="#fff" d="M8 7h1v2h2v1H9v2H8v-2H6V9h2z"/>
+        </svg>
+        <div class="hud-badge">
+          <span class="badge-title" id="quiz-title">OUR CHRISTMAS SKY</span>
+          <span class="badge-zone" id="altitude-zone">Snowy Village · 0m</span>
+        </div>
+      </div>
+
+      <div class="hud-center" aria-label="Quiz progress">
+        <div class="heart-track" id="heart-track"></div>
+      </div>
+
+      <div class="hud-right">
+        <button
+          type="button"
+          id="audio-toggle"
+          class="pixel-btn pixel-btn--icon"
+          aria-pressed="true"
+          title="Toggle music and sound effects"
+        >
+          <svg width="16" height="16" viewBox="0 0 12 12" aria-hidden="true">
+            <path fill="currentColor" d="M3 2h4V1h4v8h-1v1H7V7h2V4H6v1H5v5H4v1H1V8h2z"/>
+          </svg>
+          <span id="audio-label">ON</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="debug-controls" class="debug-controls hidden" role="group" aria-label="Debug navigation">
+      <span>DEBUG</span>
+      <button type="button" id="debug-summit" class="pixel-btn pixel-btn--icon"
+              aria-label="Jump to summit" aria-keyshortcuts="End Shift+End"
+              title="Jump to summit (End) · Shift to skip star reveal">
+        <svg width="18" height="18" viewBox="0 0 9 9" aria-hidden="true">
+          <path fill="currentColor" d="M4 0h1v3h1v1h3v1H6v1H5v3H4V6H3V5H0V4h3V3h1z"/>
+        </svg>
+      </button>
+      <button type="button" id="debug-up" class="pixel-btn pixel-btn--icon"
+              aria-label="Next stage" aria-keyshortcuts="ArrowUp Shift+ArrowUp"
+              title="Next stage (↑) · Shift to jump">
+        <svg width="18" height="18" viewBox="0 0 9 9" aria-hidden="true">
+          <path fill="currentColor" d="M4 0h1v1h1v1h1v1h1v1h1v1H6v4H3V5H0V4h1V3h1V2h1V1h1z"/>
+        </svg>
+      </button>
+      <button type="button" id="debug-down" class="pixel-btn pixel-btn--icon"
+              aria-label="Previous stage" aria-keyshortcuts="ArrowDown Shift+ArrowDown"
+              title="Previous stage (↓) · Shift to jump">
+        <svg width="18" height="18" viewBox="0 0 9 9" aria-hidden="true">
+          <path fill="currentColor" d="M3 0h3v4h3v1H8v1H7v1H6v1H5v1H4V8H3V7H2V6H1V5H0V4h3z"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Bottom Question Stage -->
+    <main class="stage hidden" id="question-stage">
+      <section class="question-card" id="question-card" aria-live="polite">
+        <div class="question-card__header">
+          <span class="question-pill" id="question-counter">QUESTION 1 / 10</span>
+          <span class="question-altitude" id="question-altitude">+100m</span>
+        </div>
+
+        <h1 class="question-prompt" id="question-prompt"></h1>
+
+        <form id="answer-form" class="answer-form" autocomplete="off">
+          <input
+            type="text"
+            id="answer-input"
+            class="pixel-input"
+            placeholder="What do you remember?"
+            spellcheck="false"
+            aria-label="Your answer"
+            required
+          />
+          <button type="submit" id="submit-btn" class="pixel-btn pixel-btn--primary">
+            <span id="submit-label">ASCEND</span>
+            <svg width="14" height="16" viewBox="0 0 7 8" aria-hidden="true">
+              <path fill="currentColor" d="M3 0h1v1h1v1h1v1h1v2H6V4H5V3H4V2H3v1H2v1H1v1H0V3h1V2h1V1h1zM3 4h1v1h1v1h1v2H5V7H4V6H3v1H2v1H1V6h1V5h1z"/>
+            </svg>
+          </button>
+        </form>
+
+        <div class="feedback-row" id="feedback-row">
+          <div class="warmth-meter hidden" id="warmth-meter" aria-hidden="true">
+            <span class="warmth-pip"></span>
+            <span class="warmth-pip"></span>
+            <span class="warmth-pip"></span>
+            <span class="warmth-pip"></span>
+            <span class="warmth-pip"></span>
+          </div>
+          <p class="feedback-text" id="feedback-text"></p>
+        </div>
+
+        <div class="hint-row hidden" id="hint-row">
+          <button type="button" id="hint-btn" class="pixel-link-btn">
+            Need a little hint?
+          </button>
+          <p class="hint-text hidden" id="hint-text"></p>
+        </div>
+      </section>
+    </main>
+
+    <div class="starlight hidden" id="starlight">
+      <p id="star-caption" role="status"></p>
+      <button id="skip-stars" type="button" class="pixel-link-btn">Read the letter now</button>
+    </div>
+
+    <!-- Finale Love Letter Modal -->
+    <div id="finale-overlay" class="finale-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="finale-title">
+      <article class="letter-card">
+        <div class="letter-heading">
+          <span id="letter-date"></span>
+          <button type="button" id="read-all" class="pixel-link-btn">Read all</button>
+        </div>
+        <h2 class="letter-card__title" id="finale-title"></h2>
+        <div class="letter-card__body" id="finale-body"></div>
+        <p class="letter-card__signoff" id="finale-signoff"></p>
+
+        <div class="gift-box-area" id="gift-box-area">
+          <button type="button" id="open-gift-btn" class="pixel-btn pixel-btn--gold">
+            <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
+              <use href="#parcel"/><use href="#lid"/><use href="#bow"/>
+            </svg>
+            OPEN YOUR GIFT
+          </button>
+          <div class="gift-reveal hidden" id="gift-reveal" tabindex="-1" role="status">
+            <div class="gift-reveal__label">YOUR CHRISTMAS SURPRISE</div>
+            <p class="gift-reveal__text" id="gift-reveal-text"></p>
+          </div>
+        </div>
+
+        <label class="wish">
+          <span>Our Christmas wish</span>
+          <input type="text" id="wish" maxlength="72" autocomplete="off" placeholder="Add a wish to the postcard (optional)" />
+        </label>
+        <div class="letter-card__actions">
+          <button type="button" id="postcard-btn" class="pixel-btn pixel-btn--primary">SAVE POSTCARD</button>
+          <button type="button" id="admire-sky-btn" class="pixel-btn pixel-btn--ghost">
+            ADMIRE THE SKY
+          </button>
+          <button type="button" id="replay-btn" class="pixel-btn pixel-btn--ghost">
+            FLY AGAIN
+          </button>
+        </div>
+        <p id="postcard-status" role="status"></p>
+      </article>
+      <button type="button" id="unwrap" class="hidden" aria-label="Skip unwrapping and reveal your surprise">
+        <span class="gift-scene" aria-hidden="true">
+          <svg viewBox="0 0 32 32" shape-rendering="crispEdges">
+            <g id="parcel">
+              <path fill="#451831" d="M3 14h26v17H3z"/>
+              <path fill="#bc214f" d="M4 15h24v15H4z"/>
+              <path fill="#f34559" d="M4 18h21v10H4z"/>
+              <path fill="#ff9390" d="M5 18h2v8H5zm16 2h2v2h-2zM9 25h2v2H9z"/>
+              <path fill="#d47737" d="M13 16h6v14h-6z"/>
+              <path fill="#ffcc52" d="M13 18h5v10h-5z"/>
+              <path fill="#fff2a4" d="M13 18h2v10h-2z"/>
+            </g>
+            <g class="gift-letter">
+              <path fill="#68223c" d="M6 14h20v13H6z"/>
+              <path fill="#fff1ca" d="M7 15h18v11H7z"/>
+              <path fill="none" stroke="#e89561" stroke-width="1" d="m7 15 9 7 9-7"/>
+              <path fill="#e43152" d="M13 19h2v1h2v-1h2v3h-1v1h-1v1h-2v-1h-1v-1h-1z"/>
+            </g>
+            <g id="lid">
+              <path fill="#451831" d="M1 9h30v8H1z"/>
+              <path fill="#d52650" d="M2 10h28v6H2z"/>
+              <path fill="#ff5360" d="M2 10h25v5H2z"/>
+              <path fill="#ffaba1" d="M3 10h23v1H3z"/>
+              <path fill="#ffca4b" d="M12 10h8v6h-8z"/>
+              <path fill="#fff6b0" d="M12 10h2v5h-2z"/>
+            </g>
+            <g id="bow">
+              <path fill="#7e3833" d="M5 3h2V1h6v2h2v2h2V3h2V1h6v2h2v5h-2v2H7V8H5z"/>
+              <path fill="#ffcb55" d="M6 4h2V2h4v2h2v2h4V4h2V2h4v2h2v3h-2v2H8V7H6z"/>
+              <path fill="#d56635" d="M8 5h3v1h2v2h-3V7H8zm16 0h-3v1h-2v2h3V7h2z"/>
+              <path fill="#fff5a5" d="M8 2h4v2H8zm12 0h4v2h-4zm-6 4h4v3h-4z"/>
+            </g>
+          </svg>
+        </span>
+        <span id="gift-dedication"></span>
+      </button>
+    </div>
+
+    <!-- Floating Re-open Letter Pill (when admiring the summit sky) -->
+    <button type="button" id="reopen-letter-btn" class="pixel-btn pixel-btn--gold reopen-pill hidden">
+      READ LETTER
+    </button>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
