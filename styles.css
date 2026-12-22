@@ -54,7 +54,28 @@ body {
   color: var(--text-cream);
   font-family: var(--font-retro);
   -webkit-font-smoothing: none;
+  -webkit-tap-highlight-color: transparent;
 }
+
+/* Keep the pixel lettering crisp, but let the handwriting flow smoothly. */
+#dedication, #star-caption, #gift-dedication,
+.question-altitude, .letter-card, .reopen-pill::before {
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--accent-gold);
+  color: #2b1307;
+  text-shadow: none;
+}
+
+:focus-visible {
+  outline: 2px solid #fff6d4;
+  outline-offset: 5px;
+}
+
+#world-canvas:focus-visible { outline-offset: -8px; }
+.letter-card :focus-visible { outline-color: #a52e47; }
 
 #world-canvas {
   position: fixed;
@@ -66,6 +87,8 @@ body {
   image-rendering: crisp-edges;
   cursor: pointer;
   touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
   z-index: 0;
 }
 
@@ -91,6 +114,20 @@ body {
 .hidden {
   display: none !important;
 }
+
+.hud, .opening, .starlight {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Let whole scenes dissolve instead of cutting away. */
+.opening, .finale-overlay {
+  transition: opacity 0.35s ease, display 0.35s allow-discrete;
+}
+
+.opening.hidden, .finale-overlay.hidden { opacity: 0; }
+
+.finale-overlay.hidden, .finale-overlay.hidden * { pointer-events: none !important; }
 
 .is-opening :is(.hud-left, .hud-center),
 .at-summit :is(.hud-left, .hud-center) { visibility: hidden; }
@@ -133,10 +170,11 @@ body {
   font: 600 clamp(25px, 5.4vh, 56px) / 1.1 Caveat, cursive;
   max-width: 82vw;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 #start-btn { padding: 15px 22px; }
-.starlight { bottom: 8vh; }
+.starlight { bottom: 8vh; animation: fadeIn 0.8s ease; }
 #skip-stars { padding: 14px; background: #100e33bd; color: #fff0c0; }
 
 @media (orientation: portrait) {
@@ -240,6 +278,7 @@ body {
 
 .heart-pip--current {
   transform: scale(1.22);
+  animation: heartBeat 2.2s steps(2) infinite;
 }
 
 .heart-pip--current svg path {
@@ -256,6 +295,13 @@ body {
 
 .heart-pip--pop {
   animation: heartPop 0.45s steps(4);
+}
+
+@keyframes heartBeat {
+  0%, 48%, 100% { transform: scale(1.22); }
+  12% { transform: scale(1.42); }
+  24% { transform: scale(1.22); }
+  36% { transform: scale(1.34); }
 }
 
 @keyframes heartPop {
@@ -280,14 +326,24 @@ body {
   padding: 10px 15px;
   cursor: pointer;
   transition: transform 0.07s steps(2), filter 0.12s;
+  -webkit-user-select: none;
   user-select: none;
+  touch-action: manipulation;
 }
 
-.pixel-btn:hover {
-  filter: brightness(1.12);
+.pixel-btn svg {
+  flex-shrink: 0;
+  shape-rendering: crispEdges;
 }
 
-.pixel-btn:active {
+.pixel-btn:disabled { cursor: default; }
+
+/* Touch screens would otherwise leave the last button lit. */
+@media (hover: hover) {
+  .pixel-btn:hover:not(:disabled) { filter: brightness(1.12); }
+}
+
+.pixel-btn:active:not(:disabled) {
   transform: translateY(3px);
   box-shadow:
     inset -2px -2px 0 rgba(0, 0, 0, 0.38),
@@ -409,6 +465,10 @@ body {
   transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
+@starting-style {
+  .question-card { opacity: 0; transform: translateY(18px); }
+}
+
 .question-card::before, .question-card::after {
   content: "";
   position: absolute;
@@ -480,6 +540,7 @@ body {
   line-height: 1.04;
   color: var(--text-cream);
   text-shadow: 0 2px 0 rgba(7, 9, 24, 0.7);
+  text-wrap: balance;
 }
 
 .answer-form {
@@ -502,15 +563,18 @@ body {
   padding: 10px 14px;
   outline: none;
   box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.55);
-  transition: border-color 0.15s;
+  caret-color: var(--accent-gold);
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
 .pixel-input::placeholder {
   color: #9995be;
+  opacity: 1;
 }
 
 .pixel-input:focus {
   border-color: #b5a0ef;
+  box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.55), 0 0 0 2px #b5a0ef40;
 }
 
 /* Feedback + Proximity Warmth Meter */
@@ -562,6 +626,7 @@ body {
   font-size: 20px;
   line-height: 1.1;
   color: var(--text-muted);
+  text-wrap: balance;
 }
 
 .feedback-text.is-warm {
@@ -597,6 +662,15 @@ body {
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 4px;
+  touch-action: manipulation;
+}
+
+/* A fingertip-sized target around the tiny lettering, without moving it. */
+#hint-btn, #read-all { position: relative; }
+#hint-btn::after, #read-all::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
 }
 
 .pixel-link-btn:hover {
@@ -606,7 +680,9 @@ body {
 .hint-text {
   margin: 0;
   font-size: 20px;
+  line-height: 1.1;
   color: #ffe6ab;
+  text-wrap: pretty;
 }
 
 /* ==================== FINALE LOVE LETTER ==================== */
@@ -632,6 +708,9 @@ body {
   width: min(94vw, 680px);
   max-height: 91dvh;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #c98a68 transparent;
   background: linear-gradient(115deg, #ffeaca, #fff8e2 42%, #ffedc8);
   border: 4px solid #ffdb9a;
   color: #42263a;
@@ -644,6 +723,12 @@ body {
   text-align: center;
   font: 600 clamp(21px, 3vh, 27px)/1.1 Caveat, cursive;
   overflow-wrap: anywhere;
+  animation: letterRise 0.6s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+@keyframes letterRise {
+  from { transform: translateY(22px); }
+  to { transform: translateY(0); }
 }
 
 .letter-heading {
@@ -657,6 +742,7 @@ body {
 }
 
 #read-all { color: #914144; }
+#read-all:hover { color: #c2324c; }
 
 .letter-card__title {
   margin: 12px 0;
@@ -684,6 +770,7 @@ body {
 
 .letter-card__body p {
   margin: 0;
+  text-wrap: pretty;
 }
 
 .letter-card__signoff {
@@ -706,6 +793,9 @@ body {
   padding-block: 6px;
 }
 
+#open-gift-btn svg { margin-block: -4px; }
+#postcard-btn:disabled { opacity: 0.65; cursor: progress; }
+
 #unwrap {
   position: absolute;
   inset: 0;
@@ -719,6 +809,7 @@ body {
   color: #fff1ca;
   cursor: pointer;
   animation: unwrap 2s ease both;
+  outline: none;
 }
 #unwrap::before {
   content: "";
@@ -749,9 +840,10 @@ body {
   transform-origin: 50% 100%;
   animation: shakeGift 0.8s steps(3);
 }
-#lid, #bow, .gift-letter { transform-origin: center; }
-#lid { animation: toss 0.8s 0.78s ease-out both; }
-#bow { animation: toss 0.74s 0.61s ease-out both; --drift: 75%; --spin: 100deg; }
+/* Animate the wrappers: the gift button borrows #lid and #bow through <use>. */
+.gift-lid, .gift-bow, .gift-letter { transform-origin: center; }
+.gift-lid { animation: toss 0.8s 0.78s ease-out both; }
+.gift-bow { animation: toss 0.74s 0.61s ease-out both; --drift: 75%; --spin: 100deg; }
 .gift-letter { animation: emerge 0.75s 0.85s ease-out both; }
 .gift-scene i {
   position: absolute;
@@ -833,8 +925,8 @@ body {
   font: inherit;
   width: min(100%, 318px);
 }
-#wish::placeholder { color: #845955; }
-#wish:focus { outline: 2px solid #b56d51; }
+#wish::placeholder { color: #845955; opacity: 1; }
+#wish:focus { outline: 2px solid #b56d51; outline-offset: 3px; }
 #postcard-status { margin: 14px 0 0; font-size: 20px; }
 #postcard-status:empty { display: none; }
 
@@ -849,8 +941,10 @@ body {
   position: fixed;
   bottom: 24px;
   left: 50%;
-  transform: translateX(-50%);
+  /* Not transform, which the pressed state replaces. */
+  translate: -50%;
   z-index: 25;
+  animation: fadeIn 0.6s ease;
 }
 .reopen-pill::before {
   content: "Tap your stars to hear them sing";
@@ -896,8 +990,8 @@ body {
   }
 
   .heart-pip {
-    width: 14px;
-    height: 13px;
+    width: 13.5px;
+    height: 12px;
   }
 
   .question-card {
@@ -915,7 +1009,7 @@ body {
   .pixel-btn {
     padding: 10px;
     font-size: 9px;
-    gap: 6px;
+    gap: 9px;
   }
 
   .letter-card {
@@ -931,6 +1025,10 @@ body {
 
 @media (max-width: 360px) and (min-height: 600px) {
   .answer-form { flex-direction: column; }
+}
+
+@media (max-width: 360px) {
+  #wish::placeholder { font-size: 0.88em; }
 }
 
 @media (max-height: 590px) {

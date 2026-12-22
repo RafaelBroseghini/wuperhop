@@ -211,8 +211,11 @@ export class ParallaxWorld {
   resize() {
     const w = window.innerWidth;
     const h = window.innerHeight;
-    this.canvas.width = w;
-    this.canvas.height = h;
+    // Draw at device resolution so every art pixel lands evenly on real ones.
+    const density = clamp(window.devicePixelRatio || 1, 1, 3);
+    this.canvas.width = Math.round(w * density);
+    this.canvas.height = Math.round(h * density);
+    this.compact = h < 500;
 
     // Keep a square pixel grid and enough space on either side of the balloon.
     const scale = Math.min(w / 204, h / (h < 560 ? 282 : 242));
@@ -266,10 +269,10 @@ export class ParallaxWorld {
   }
 
   _balloonY() {
-    const rest = this.canvas.height < 500 ? 0.32 : 0.38;
+    const rest = this.compact ? 0.32 : 0.38;
     const summit = smooth(SUMMIT - 1 / SCREENS_PER_CLIMB, SUMMIT, this.level);
     const bob = Math.sin(this.time * 2.1) * 2.5;
-    const lift = this.lift * (this.canvas.height < 500 ? 0.55 : 1);
+    const lift = this.lift * (this.compact ? 0.55 : 1);
     const sky = this.vh * (rest + summit * 0.14 - lift) + bob;
     if (this.boarding >= BOARDING_SECONDS) return Math.round(sky);
     const snow = this.vh * (this.vh > this.vw ? 0.84 : 0.91) - 18;
